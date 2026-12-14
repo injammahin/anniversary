@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Anniversary, Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #3b1530 0%, #1a0b1e 55%, #0d0612 100%);
+  }
+  .bouquet { width: min(380px, 85vw); max-height: 65vh; overflow: visible;
+    transform-origin: 50% 100%; animation: sway 6s ease-in-out 5s infinite; }
+  @keyframes sway { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+  .stem { fill: none; stroke: #4f8a4b; stroke-width: 4; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1; animation: grow 1.4s ease-out forwards; }
+  @keyframes grow { to { stroke-dashoffset: 0; } }
+  .leaf { fill: #5fa35a; transform-box: fill-box; transform-origin: center;
+    transform: scale(0); animation: pop 0.6s ease-out forwards; }
+  @keyframes pop { to { transform: scale(1); } }
+  .bloom { transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-90deg);
+    animation: bloom 1.2s cubic-bezier(.2,1.4,.4,1) forwards, breathe 4s ease-in-out infinite; }
+  @keyframes bloom { to { transform: scale(1) rotate(0deg); } }
+  @keyframes breathe { 0%,100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.06) rotate(4deg); } }
+  .wrap { opacity: 0; animation: fadeIn 1s ease-out 0.2s forwards; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  #msg { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: clamp(2.2rem, 7vw, 4rem);
+    color: #ffd1dc; text-shadow: 0 0 18px rgba(255,105,150,0.7); text-align: center; padding: 0 16px; }
+  #msg span { display: inline-block; opacity: 0; transform: translateY(20px) scale(0.6);
+    animation: letter 0.6s ease forwards; }
+  @keyframes letter { to { opacity: 1; transform: translateY(0) scale(1); } }
+  #msg .heart { color: #ff4d6d; margin-left: 10px;
+    animation: letter 0.6s ease forwards, beat 1.2s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 25% { transform: scale(1.25); }
+    50% { transform: scale(1); } 75% { transform: scale(1.15); } }
+  .petal { position: fixed; top: -5vh; background: linear-gradient(135deg, #ffb3c6, #ff6b9d);
+    border-radius: 150% 0 150% 0; opacity: 0; pointer-events: none; animation: fall linear infinite; }
+  @keyframes fall { 0% { opacity: 0; transform: translate(0,0) rotate(0deg); } 10% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(var(--drift), 110vh) rotate(540deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body>
+<svg class="bouquet" viewBox="0 0 400 560" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe5ec"/><stop offset="100%" stop-color="#f4a6bd"/>
+    </linearGradient>
+  </defs>
+  <g id="stems"></g>
+  <g class="wrap">
+    <path d="M105 320 L295 320 L224 545 L176 545 Z" fill="url(#paper)"/>
+    <path d="M200 320 L200 545" stroke="#e58aa6" stroke-width="1.5" opacity="0.5"/>
+    <ellipse cx="180" cy="430" rx="22" ry="11" fill="#d6336c" transform="rotate(-20 180 430)"/>
+    <ellipse cx="220" cy="430" rx="22" ry="11" fill="#d6336c" transform="rotate(20 220 430)"/>
+    <path d="M196 436 L184 480 M204 436 L216 480" stroke="#d6336c" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="200" cy="432" r="8" fill="#b02a5b"/>
+  </g>
+  <g id="flowers"></g>
+</svg>
+<h1 id="msg"></h1>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const stems = document.getElementById('stems');
+  const flowersEl = document.getElementById('flowers');
+  function mk(tag, attrs) { const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
+
+  const flowers = [
+    { x: 200, y: 100, c: '#ff6b9d', p: 8,  r: 30 },
+    { x: 125, y: 155, c: '#ffb3c6', p: 6,  r: 25 },
+    { x: 275, y: 155, c: '#ff8fab', p: 6,  r: 25 },
+    { x: 200, y: 195, c: '#ffc8dd', p: 8,  r: 23 },
+    { x: 150, y: 240, c: '#cdb4db', p: 7,  r: 21 },
+    { x: 255, y: 240, c: '#ff4d6d', p: 6,  r: 22 },
+    { x: 90,  y: 250, c: '#fff0f5', p: 10, r: 19 },
+    { x: 310, y: 255, c: '#ffafcc', p: 8,  r: 19 }
+  ];
+
+  flowers.forEach((f, i) => {
+    const d = 0.6 + i * 0.18;
+    const sx = 200 + (f.x - 200) * 0.12, sy = 470;
+    const cx = (sx + f.x) / 2 + (f.x - 200) * 0.25, cy = (sy + f.y) / 2;
+
+    const stem = mk('path', { d: `M${sx} ${sy} Q${cx} ${cy} ${f.x} ${f.y}`, class: 'stem', pathLength: 1 });
+    stem.style.animationDelay = d + 's';
+    stems.append(stem);
+
+    const lx = 0.25 * sx + 0.5 * cx + 0.25 * f.x, ly = 0.25 * sy + 0.5 * cy + 0.25 * f.y;
+    const side = f.x < 200 ? -1 : 1;
+    const leafG = mk('g', { transform: `translate(${lx} ${ly}) rotate(${side * 35})` });
+    const leaf = mk('ellipse', { cx: side * 11, cy: 0, rx: 13, ry: 5, class: 'leaf' });
+    leaf.style.animationDelay = (d + 0.7) + 's';
+    leafG.append(leaf); stems.append(leafG);
+
+    const g = mk('g', { transform: `translate(${f.x} ${f.y})` });
+    const bloom = mk('g', { class: 'bloom' });
+    for (let k = 0; k < f.p; k++) bloom.append(mk('ellipse', { cx: 0, cy: -f.r * 0.55,
+      rx: f.r * 0.38, ry: f.r * 0.6, fill: f.c, transform: `rotate(${k * 360 / f.p})` }));
+    for (let k = 0; k < f.p; k++) bloom.append(mk('ellipse', { cx: 0, cy: -f.r * 0.32,
+      rx: f.r * 0.22, ry: f.r * 0.36, fill: '#ffffff', opacity: 0.35,
+      transform: `rotate(${k * 360 / f.p + 180 / f.p})` }));
+    bloom.append(mk('circle', { cx: 0, cy: 0, r: f.r * 0.22, fill: '#ffd166' }));
+    bloom.append(mk('circle', { cx: -2, cy: -2, r: f.r * 0.08, fill: '#fff3bf' }));
+    bloom.style.animationDelay = `${d + 1.2}s, ${d + 2.4}s`;
+    g.append(bloom); flowersEl.append(g);
+  });
+
+  // Text, letter by letter
+  const text = 'Happy Anniversary, Love';
+  const msg = document.getElementById('msg');
+  const textStart = 0.6 + flowers.length * 0.18 + 2;
+  [...text].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch === ' ' ? ' ' : ch;
+    s.style.animationDelay = (textStart + i * 0.07) + 's';
+    msg.append(s);
+  });
+  const heart = document.createElement('span');
+  heart.className = 'heart'; heart.textContent = '♥';
+  const hd = textStart + text.length * 0.07 + 0.2;
+  heart.style.animationDelay = `${hd}s, ${hd + 0.6}s`;
+  msg.append(heart);
+
+  // Falling petals
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    const size = 8 + Math.random() * 10;
+    p.className = 'petal';
+    p.style.width = size + 'px'; p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (7 + Math.random() * 6) + 's';
+    p.style.animationDelay = (2 + Math.random() * 8) + 's';
+    p.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+    document.body.append(p);
+  }
+</script>
+</body>
+</html>
